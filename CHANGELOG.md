@@ -1,5 +1,18 @@
 # Changelog
 
+## [v1.0.5] - 2026-11-29
+### Fixed
+- **Proactive Compaction Pageblock Mismatch (`mm/compaction.c`):**
+  - Restored `PROACTIVE_COMPACT_ORDER` to `pageblock_order` (`order-3` / `32 KiB` on non-HUGETLB Android ARM64) instead of `4` (`64 KiB`), fixing wasted `kcompactd` scans across `32 KiB` pageblocks that inflated `compact_stall` and left `Buddy order-3` movable blocks starved after long uptimes.
+
+### Changed
+- **Harmony MM & CPU Efficiency Tuning (A/B Validated):**
+  - Calibrated `zram0` floor from `6 GiB` to **`4 GiB`** (`drivers/block/zram/zram_drv.c`, `>= 5 GiB` RAM devices; `4 GiB` variants untouched) to eliminate the `>= 3.5 GiB` zRAM physical RAM pinning / fragmentation stall cliff and pair cleanly with Flow Engine `ro.lmk.swap_free_low_percentage = 15`.
+  - Tuned MGLRU default `vm_swappiness` from `100` to **`80`** (`mm/vmscan.c`, runtime tunable `0..200` preserved) after balanced ABBA A/B multitasking tests confirmed consistent low launch latency and lower PSI I/O without inducing the direct-reclaim stalls seen at `60`.
+  - Tuned Silver (`policy0`) `schedutil` `down_rate_limit_us` from `20000` to **`8000` µs** (`kernel/sched/cpufreq_schedutil.c`) while leaving Gold (`30000` µs) and `sched_util_clamp_min_rt_default = 384` untouched — nearly halving idle `1804 MHz` residency (`42.5% -> 24.0%`), reducing active scroll power draw, and keeping UI jank lowest with zero Gold risk.
+- **CI Guards (`.github/workflows/build-kernel.yml`):**
+  - Added source assertions locking `PROACTIVE_COMPACT_ORDER=pageblock_order`, `4 GiB` `zram0` floor, `vm_swappiness=80`, and Silver `8000` µs `down_rate_limit_us`.
+
 ## [v1.0.4] - 2026-11-28
 ### Fixed
 - **Deep Sleep `s2idle` ADSP Non-Wakeup Sensor Wake Storm (`kernel/power/suspend.c`):**

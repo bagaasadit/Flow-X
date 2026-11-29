@@ -1747,19 +1747,19 @@ static ssize_t disksize_store(struct device *dev,
 
 	disksize = PAGE_ALIGN(disksize);
 	/*
-	 * Android post-boot caps zRAM at 50% / 4 GiB on 6 GiB miatoll devices,
-	 * filling >86% under heavy multitasking and approaching lmkd swap-low
-	 * kill thresholds. Enforce a 6 GiB LZ4 disksize floor on zram0 for
-	 * >=5 GiB RAM devices (0 physical RAM until swapped) while protecting
-	 * 4 GiB variants.
+	 * Keep zram0 at a balanced 4 GiB LZ4 floor on >=5 GiB RAM devices (0
+	 * physical RAM until swapped) while protecting 4 GiB variants. Combined
+	 * with Flow Engine LMKD headroom (swap_free_low_percentage=15 -> ~3.4 GiB
+	 * trigger), this avoids excessive physical RAM pinning in zsmalloc and
+	 * late-uptime fragmentation stalls under heavy multitasking.
 	 */
 	if (zram->disk->first_minor == 0 &&
 	    totalram_pages >= (4500UL << (20 - PAGE_SHIFT)) &&
 	    disksize >= (1ULL << 30) &&
-	    disksize < (6ULL << 30)) {
+	    disksize < (4ULL << 30)) {
 		pr_info("zram0: raising disksize floor from %llu to %llu bytes\n",
-			disksize, 6ULL << 30);
-		disksize = 6ULL << 30;
+			disksize, 4ULL << 30);
+		disksize = 4ULL << 30;
 	}
 	if (!zram_meta_alloc(zram, disksize)) {
 		err = -ENOMEM;

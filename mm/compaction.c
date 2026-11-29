@@ -1310,7 +1310,7 @@ static isolate_migrate_t isolate_migratepages(struct zone *zone,
 	return cc->nr_migratepages ? ISOLATE_SUCCESS : ISOLATE_NONE;
 }
 
-#define PROACTIVE_COMPACT_ORDER		4
+#define PROACTIVE_COMPACT_ORDER		pageblock_order
 #define COMPACT_PROACTIVE_BASE_MS	2000U
 #define COMPACT_PROACTIVE_MAX_MS	32000U
 #define PROACTIVE_MAX_MIGRATE_SCAN	4096UL
@@ -1957,10 +1957,10 @@ void compaction_unregister_node(struct node *node)
 
 /*
  * Gentle budgeted proactive compaction for mobile multitasking:
- * target order-4 (64 KiB) blocks instead of pageblock_order (order-10 / 4 MiB)
- * so Buddy order-3 (32 KiB) movable blocks stay populated under scroll/launch
- * bursts without burning kcompactd scans, blocking direct reclaim, inflating
- * PSI memstall, or waking Deep Sleep (0 wakeups).
+ * use pageblock_order (order-3 / 32 KiB on non-HUGETLB Android ARM64) so
+ * Buddy order-3 movable blocks stay populated under scroll/launch bursts
+ * without wasting kcompactd scans chasing order-4 across 32 KiB pageblocks,
+ * blocking direct reclaim, inflating PSI memstall, or waking Deep Sleep.
  */
 int sysctl_compaction_proactiveness = 25;
 

@@ -318,7 +318,7 @@ jobs:
             fi
           done
 
-          # Flow X v1.0.4: verify hardware LSE atomics, BORE, SMP2P sleepstate, and hardening/audit symbols
+          # Flow X v1.0.5: verify hardware LSE atomics, BORE, SMP2P sleepstate, and hardening/audit symbols
           for sym in CONFIG_ARM64_LSE_ATOMICS CONFIG_SCHED_BORE \
                      CONFIG_QCOM_SMP2P_SLEEPSTATE \
                      CONFIG_AUDIT CONFIG_AUDITSYSCALL \
@@ -329,7 +329,7 @@ jobs:
             if grep -qx "$sym=y" out/.config; then
               echo "  ok   $sym=y"
             else
-              echo "::error::$sym must stay enabled in Flow X v1.0.4"
+              echo "::error::$sym must stay enabled in Flow X v1.0.5"
               fail=1
             fi
           done
@@ -338,6 +338,34 @@ jobs:
             echo "  ok   suspend.c clears AWAKE_BIT before enter_state"
           else
             echo "::error::kernel/power/suspend.c must clear AWAKE_BIT before enter_state"
+            fail=1
+          fi
+
+          if grep -qE '^#define PROACTIVE_COMPACT_ORDER[[:space:]]+pageblock_order$' mm/compaction.c; then
+            echo "  ok   mm/compaction.c uses pageblock_order for proactive compaction"
+          else
+            echo "::error::mm/compaction.c PROACTIVE_COMPACT_ORDER must be pageblock_order"
+            fail=1
+          fi
+
+          if grep -qE '^[[:space:]]+disksize = 4ULL << 30;' drivers/block/zram/zram_drv.c; then
+            echo "  ok   zram_drv.c sets 4 GiB zram0 floor"
+          else
+            echo "::error::drivers/block/zram/zram_drv.c must enforce 4 GiB zram0 floor"
+            fail=1
+          fi
+
+          if grep -qE '8000 : 30000;' kernel/sched/cpufreq_schedutil.c; then
+            echo "  ok   cpufreq_schedutil.c uses 8000 us Silver down_rate_limit_us"
+          else
+            echo "::error::kernel/sched/cpufreq_schedutil.c must set Silver down_rate_limit_us to 8000"
+            fail=1
+          fi
+
+          if grep -qE '^int vm_swappiness = 80;' mm/vmscan.c; then
+            echo "  ok   mm/vmscan.c defaults vm_swappiness = 80"
+          else
+            echo "::error::mm/vmscan.c must default vm_swappiness = 80"
             fail=1
           fi
 
