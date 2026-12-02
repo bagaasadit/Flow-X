@@ -1,5 +1,21 @@
 # Changelog
 
+## [v1.0.6] - 2026-12-02
+### Added
+- **Dual-Flavor Builds & CI Matrix (`BakaSU` & `Vanilla`):**
+  - Added `vendor/xiaomi/flow_vanilla.config` fragment and `FLOW_FLAVOR=Vanilla` (`Non-KSU` — disables `CONFIG_KSU`, `CONFIG_KSU_SUSFS`, and `CONFIG_NOMOUNT`) alongside the default `BakaSU` flavor, allowing clean Magisk or unrooted installs across AOSP ROMs.
+  - Updated `.github/workflows/build-kernel.yml` with a parallel `BakaSU` / `Vanilla` matrix, flavor-specific config/symbol verification, and a unified `release` job.
+- **Expanded AOSP 14–17 Compatibility (`miatoll_defconfig`):**
+  - Enabled `CONFIG_RD_XZ=y` and `CONFIG_RD_LZO=y` ramdisk decompressors, `CONFIG_F2FS_FS_COMPRESSION=y` (`LZO` / `LZ4` / `ZSTD`), `CONFIG_CRYPTO_ZSTD=y`, and `CONFIG_ZRAM_WRITEBACK=y` while keeping the A/B-validated LZ4 default intact.
+
+### Fixed / Changed
+- **Non-Destructive ROM `dtbo` Preservation (`build.sh`, `AnyKernel3/anykernel.sh`):**
+  - Stopped packaging and overwriting the ROM's `dtbo` partition by default (100% of Flow-X DTS changes remain in base `cust-atoll-ab.dtb`), preserving ROM-specific thermal, charging, panel, and `fstab` DTBO updates (e.g., Infinity-X 4.2+). Still compiles `dtbo.img` to validate DTS builds (`PACK_DTBO=1` opt-in retained).
+- **AnyKernel3 Cross-ROM Hardening:**
+  - Switched `BLOCK=/dev/block/sde51` to `BLOCK=boot`, relaxed `supported.versions` to avoid recovery `/system` prop aborts, added `curtana_in_rf`, switched kernel packaging to compressed `Image.gz`, updated appended `kernel_dtb` explicitly on boot header v0/v1 ROMs, checked pre-flash backup exit codes accurately, and added a Magisk dual-root bootloop guard before flashing the `BakaSU` flavor.
+- **Preserved v1.0.5 Baseline:**
+  - Kept all v1.0.5 Harmony MM/CPU/GPU/Deep-Sleep tunings (`4 GiB zram0`, `vm_swappiness=80`, `order-3` proactive compaction, Silver `8000` µs down-rate, `AWAKE_BIT` clear) untouched.
+
 ## [v1.0.5] - 2026-11-29
 ### Fixed
 - **Proactive Compaction Pageblock Mismatch (`mm/compaction.c`):**
