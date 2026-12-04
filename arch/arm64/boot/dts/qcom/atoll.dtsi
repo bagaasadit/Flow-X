@@ -3416,7 +3416,6 @@
 	/delete-property/ qcom,msm-bus,vectors-KBps;
 	/delete-property/ qcom,initial-pwrlevel;
 	/delete-property/ qcom,ca-target-pwrlevel;
-	/delete-property/ qcom,no-nap;
 
 	qcom,msm-bus,num-cases = <13>;
 	qcom,msm-bus,vectors-KBps =

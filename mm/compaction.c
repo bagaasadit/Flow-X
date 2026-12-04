@@ -1357,12 +1357,19 @@ static enum compact_result __compact_finished(struct zone *zone,
 	}
 
 	if (cc->proactive) {
+		unsigned long wmark_low = low_wmark_pages(zone);
+		unsigned long wmark_high = high_wmark_pages(zone);
+		unsigned long wmark_abort = wmark_low +
+			((wmark_high > wmark_low) ?
+			 ((wmark_high - wmark_low) >> 1) : 0);
+
 		if (cc->total_migrate_scanned >= cc->proactive_max_scan ||
 		    cc->total_free_scanned >= PROACTIVE_MAX_FREE_SCAN)
 			return COMPACT_COMPLETE;
 		if (!zone_watermark_ok(zone, 0,
-				       low_wmark_pages(zone) +
-				       compact_gap(PROACTIVE_COMPACT_ORDER),
+				       max_t(unsigned long, wmark_abort,
+					     wmark_low +
+					     compact_gap(PROACTIVE_COMPACT_ORDER)),
 				       cc->classzone_idx, 0))
 			return COMPACT_CONTENDED;
 		if (fragmentation_score_zone(zone) <= cc->proactive_target)
@@ -1730,6 +1737,31 @@ out:
 	}
 
 	/*
+	 * Persist scanner cursors across budgeted proactive passes when the
+	 * scanners have not met yet, so subsequent passes continue advancing
+	 * through the zone instead of rescanning the same tail PFNs.
+	 */
+	if (cc->proactive && !compact_scanners_met(cc)) {
+		if (cc->migrate_pfn >= start_pfn && cc->migrate_pfn < end_pfn) {
+			unsigned long migrate_pfn =
+				pageblock_start_pfn(cc->migrate_pfn);
+
+			if (migrate_pfn >= start_pfn &&
+			    migrate_pfn > zone->compact_cached_migrate_pfn[0])
+				zone->compact_cached_migrate_pfn[0] =
+					migrate_pfn;
+		}
+		if (cc->free_pfn >= start_pfn && cc->free_pfn < end_pfn) {
+			unsigned long free_pfn =
+				pageblock_start_pfn(cc->free_pfn);
+
+			if (free_pfn >= start_pfn &&
+			    free_pfn < zone->compact_cached_free_pfn)
+				zone->compact_cached_free_pfn = free_pfn;
+		}
+	}
+
+	/*
 	 * Release free pages and update where the free scanner should restart,
 	 * so we don't leave any returned pages behind in the next attempt.
 	 */
@@ -2068,10 +2100,12 @@ static bool proactive_compact_node(pg_data_t *pgdat, bool *active)
 		if (kthread_should_stop())
 			return false;
 
-		/* Never compete with kswapd when free pages are below WMARK_LOW. */
+		/* Never compete with kswapd while free pages are below WMARK_HIGH. */
 		if (!zone_watermark_ok(zone, 0,
-				       low_wmark_pages(zone) +
-				       compact_gap(PROACTIVE_COMPACT_ORDER),
+				       max_t(unsigned long,
+					     high_wmark_pages(zone),
+					     low_wmark_pages(zone) +
+					     compact_gap(PROACTIVE_COMPACT_ORDER)),
 				       zoneid, 0))
 			continue;
 
@@ -2308,7 +2342,7 @@ static int kcompactd(void *p)
 				continue;
 		}
 
-		proactive_delay_ms = COMPACT_PROACTIVE_BASE_MS;
+		/* Reactive kcompactd wakeups preserve proactive exponential backoff. */
 		psi_memstall_enter(&pflags);
 		kcompactd_do_work(pgdat);
 		psi_memstall_leave(&pflags);

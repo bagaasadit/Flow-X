@@ -1,5 +1,27 @@
 # Changelog
 
+## [v1.0.7] - 2026-12-04
+### Fixed
+- **Task-Group Uclamp Child Initialization (`kernel/sched/core.c`):**
+  - Fixed `alloc_uclamp_sched_group()` inheriting `parent->uclamp[UCLAMP_MIN]` (`1024`) onto newly created child cgroups while `uclamp_req[UCLAMP_MIN]` stayed `0` (printing `0.00` in `/dev/cpuctl/*/cpu.uclamp.min` while silently returning `1024` inside `uclamp_tg_restrict()` for any unwritten cgroup once `sched_uclamp_used` activates). New child cgroups now initialize `tg->uclamp[clamp_id]` to `min(uclamp_req, parent->uclamp)`.
+- **Proactive Compaction Cursor Persistence & `kswapd` Yield (`mm/compaction.c`):**
+  - Saved `cc->migrate_pfn` and `cc->free_pfn` back to `zone->compact_cached_migrate_pfn[0]` and `zone->compact_cached_free_pfn` on budgeted proactive compaction exits before `release_freepages()`, preventing repeated tail-PFN scans across `2000 ms` intervals.
+  - Required `WMARK_HIGH` before launching optional proactive compaction and aborted mid-run at the `WMARK_LOW`/`WMARK_HIGH` midpoint, while preserving exponential backoff (`2000 -> 32000 ms`) across reactive `kcompactd` wakeups.
+- **Bounded `zsmalloc` Shrinker (`mm/zsmalloc.c`):**
+  - Bounded `zs_shrinker_scan()` with `sc->nr_to_scan` via `__zs_compact_pool(pool, nr_to_scan)` and lockless `zs_can_compact()` pre-checks instead of running an unbounded full-pool `zs_compact()` across all size classes under `kswapd` or direct reclaim. Unbounded manual compaction via `zs_compact(pool)` is preserved.
+- **Stock GMU Adreno 618 `qcom,no-nap` Restoration (`arch/arm64/boot/dts/qcom/atoll.dtsi`):**
+  - Removed `/delete-property/ qcom,no-nap;` from `&msm_gpu` so GMU-managed Adreno 618 inherits Qualcomm's stock `qcom,no-nap;` from `sdmmagpie-gpu.dtsi` (`kgsl_pwrctrl_clk()` is already a no-op under GMU; hardware IFPC handles inter-frame collapse), restoring immediate `kgsl_pwrscale_update()` and avoiding pointless `ACTIVE <-> NAP` state churn.
+
+### Changed
+- **Virtually Mapped Kernel Stacks (`miatoll_defconfig`):**
+  - Re-enabled `CONFIG_VMAP_STACK=y` (`HAVE_ARCH_VMAP_STACK=y`, `KASAN=n`) so thread fork stacks use guard-paged `vmalloc` order-0 pages instead of physically contiguous `order-2` (`16 KiB`) unmovable allocations, reducing unmovable fallback fragmentation into `MIGRATE_MOVABLE` `order-3` pageblocks.
+- **Watermark Hysteresis & MGLRU Protection Calibration (`mm/page_alloc.c`, `mm/vmscan.c`):**
+  - Calibrated `DEFAULT_WATERMARK_SCALE_FACTOR` from `200` to **`150`** (`~84 MiB` async `kswapd` band / `~114 MiB` `WMARK_HIGH` on `5.6 GiB` RAM) so `WMARK_HIGH` remains reachable under sustained `zRAM` residency instead of keeping `kswapd` continuously awake.
+  - Tuned MGLRU `lru_gen_min_ttl_ms` from `2000` ms to **`1000`** ms (matching upstream Android MGLRU defaults) to react smoothly to rapid burst allocations before hitting direct-reclaim stalls.
+- **CI Guards & Preserved Baseline (`.github/workflows/build-kernel.yml`):**
+  - Added config and source assertions for `CONFIG_VMAP_STACK`, child uclamp initialization, proactive compaction cursor/watermark guards, bounded `zs_shrinker_scan`, `DEFAULT_WATERMARK_SCALE_FACTOR 150`, `lru_gen_min_ttl_ms 1000`, and `qcom,no-nap` preservation.
+  - Kept `v1.0.6` cross-ROM dual-flavor `BakaSU`/`Vanilla` packaging + untouched ROM `dtbo`, and `v1.0.5` Harmony baseline (`4 GiB` `zram0`, `vm_swappiness = 80`, `order-3` proactive compaction, Silver `8000` µs down-rate, `95/85` WALT migration, `sched_util_clamp_min_rt_default = 384`, `AWAKE_BIT` clear) intact.
+
 ## [v1.0.6] - 2026-12-02
 ### Added
 - **Dual-Flavor Builds & CI Matrix (`BakaSU` & `Vanilla`):**

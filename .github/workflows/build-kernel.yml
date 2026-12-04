@@ -351,8 +351,8 @@ jobs:
             fi
           done
 
-          # Flow X v1.0.5+: verify hardware LSE atomics, BORE, SMP2P sleepstate, and hardening/audit symbols
-          for sym in CONFIG_ARM64_LSE_ATOMICS CONFIG_SCHED_BORE \
+          # Flow X v1.0.5+: verify hardware LSE atomics, BORE, VMAP_STACK, SMP2P sleepstate, and hardening/audit symbols
+          for sym in CONFIG_ARM64_LSE_ATOMICS CONFIG_SCHED_BORE CONFIG_VMAP_STACK \
                      CONFIG_QCOM_SMP2P_SLEEPSTATE \
                      CONFIG_AUDIT CONFIG_AUDITSYSCALL \
                      CONFIG_FTRACE CONFIG_BPF_EVENTS \
@@ -400,6 +400,51 @@ jobs:
           else
             echo "::error::mm/vmscan.c must default vm_swappiness = 80"
             fail=1
+          fi
+
+          # Flow X v1.0.7: verify uclamp cgroup init, compaction cursors/yield, bounded zsmalloc shrinker, WSF=150, TTL=1000, GMU no-nap
+          if grep -qF 'tg->uclamp_req[clamp_id].value >' kernel/sched/core.c; then
+            echo "  ok   kernel/sched/core.c clamps child cgroup effective uclamp to request"
+          else
+            echo "::error::kernel/sched/core.c missing uclamp child task-group effective clamp fix"
+            fail=1
+          fi
+
+          if grep -qF 'if (cc->proactive && !compact_scanners_met(cc))' mm/compaction.c && \
+             grep -qF 'migrate_pfn > zone->compact_cached_migrate_pfn[0]' mm/compaction.c && \
+             grep -qF 'high_wmark_pages(zone)' mm/compaction.c; then
+            echo "  ok   mm/compaction.c persists proactive cursors and yields cleanly to kswapd"
+          else
+            echo "::error::mm/compaction.c missing proactive cursor persistence or WMARK_HIGH yield"
+            fail=1
+          fi
+
+          if grep -qF '__zs_compact_pool(pool, nr_to_scan)' mm/zsmalloc.c; then
+            echo "  ok   mm/zsmalloc.c bounds zs_shrinker_scan via __zs_compact_pool"
+          else
+            echo "::error::mm/zsmalloc.c zs_shrinker_scan must use bounded __zs_compact_pool"
+            fail=1
+          fi
+
+          if grep -qE '^#define DEFAULT_WATERMARK_SCALE_FACTOR 150$' mm/page_alloc.c; then
+            echo "  ok   mm/page_alloc.c uses DEFAULT_WATERMARK_SCALE_FACTOR 150"
+          else
+            echo "::error::mm/page_alloc.c must define DEFAULT_WATERMARK_SCALE_FACTOR 150"
+            fail=1
+          fi
+
+          if grep -qE '^static unsigned long lru_gen_min_ttl_ms = 1000;$' mm/vmscan.c; then
+            echo "  ok   mm/vmscan.c defaults lru_gen_min_ttl_ms = 1000"
+          else
+            echo "::error::mm/vmscan.c must default lru_gen_min_ttl_ms = 1000"
+            fail=1
+          fi
+
+          if grep -qF '/delete-property/ qcom,no-nap;' arch/arm64/boot/dts/qcom/atoll.dtsi; then
+            echo "::error::arch/arm64/boot/dts/qcom/atoll.dtsi must preserve stock qcom,no-nap on GMU A618"
+            fail=1
+          else
+            echo "  ok   atoll.dtsi preserves stock qcom,no-nap on GMU A618"
           fi
 
           # Packaging assertions (v1.0.6 cross-ROM safety)
