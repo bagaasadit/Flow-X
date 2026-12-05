@@ -1747,19 +1747,19 @@ static ssize_t disksize_store(struct device *dev,
 
 	disksize = PAGE_ALIGN(disksize);
 	/*
-	 * Keep zram0 at a balanced 4 GiB LZ4 floor on >=5 GiB RAM devices (0
+	 * Keep zram0 at a balanced 5 GiB LZ4 floor on >=5 GiB RAM devices (0
 	 * physical RAM until swapped) while protecting 4 GiB variants. Combined
-	 * with Flow Engine LMKD headroom (swap_free_low_percentage=15 -> ~3.4 GiB
-	 * trigger), this avoids excessive physical RAM pinning in zsmalloc and
-	 * late-uptime fragmentation stalls under heavy multitasking.
+	 * with Flow X v1.0.7 bounded zs_shrinker_scan() + CONFIG_VMAP_STACK=y
+	 * and LMKD swap_free_low_percentage headroom (~4.0 GiB ceiling), this
+	 * avoids late-uptime fragmentation while keeping heavy multitasking hot.
 	 */
 	if (zram->disk->first_minor == 0 &&
 	    totalram_pages >= (4500UL << (20 - PAGE_SHIFT)) &&
 	    disksize >= (1ULL << 30) &&
-	    disksize < (4ULL << 30)) {
+	    disksize < (5ULL << 30)) {
 		pr_info("zram0: raising disksize floor from %llu to %llu bytes\n",
-			disksize, 4ULL << 30);
-		disksize = 4ULL << 30;
+			disksize, 5ULL << 30);
+		disksize = 5ULL << 30;
 	}
 	if (!zram_meta_alloc(zram, disksize)) {
 		err = -ENOMEM;

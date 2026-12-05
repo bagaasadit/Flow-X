@@ -1,5 +1,16 @@
 # Changelog
 
+## [v1.0.8] - 2026-12-05
+### Changed
+- **A/B-Validated Scheduler Restoration (`kernel/sched/fair.c`, `kernel/sched/cpufreq_schedutil.c`):**
+  - Restored WALT cluster migration margins from `95% / 85%` (`1077 / 1204`) to **`55% / 45%` (`1861 / 2275`)** and Silver (`policy0`) `schedutil/down_rate_limit_us` from `8000` µs to **`20000` µs** (`> 16.67 ms` 60 Hz frame period) after multi-suite fanless `FlowBench` A/B confirmation showed `-35%` to `-50%` UI & Quick Settings stutter reduction while keeping `Gold = 30000` µs and `sched_util_clamp_min_rt_default = 384` intact.
+  - Kept **`sched_bore = 0`** by default (with `sched_bore_exempt_kswapd = 1` and runtime toggle retained) after balanced ABBA `t2,t4` validation at `55/45 + 20ms` confirmed lower `T4` stutter and higher `T4` score with BORE disabled.
+- **Balanced `5 GiB` zRAM & Async Reclaim Runway (`drivers/block/zram/zram_drv.c`, `mm/page_alloc.c`, `mm/vmscan.c`):**
+  - Raised `zram0` floor from `4 GiB` to **`5 GiB`** LZ4 on `>= 5 GiB` RAM devices (`4 GiB` variants untouched), paired with `DEFAULT_WATERMARK_SCALE_FACTOR = 200` (`~112 MiB` `kswapd` async runway with lean `~31 MiB` `WMARK_LOW`), `vm_swappiness = 100`, and `lru_gen_min_ttl_ms = 2000` to eliminate `low_watermark_and_swap` `lmkd` background kills under heavy multitasking without excessive physical `zsmalloc` pinning.
+- **CI Guards & Preserved `v1.0.7` Baseline (`.github/workflows/build-kernel.yml`):**
+  - Updated CI source assertions for `5ULL << 30` `zram0`, `20000 : 30000` Silver down-rate, `vm_swappiness = 100`, `DEFAULT_WATERMARK_SCALE_FACTOR 200`, `lru_gen_min_ttl_ms = 2000`, `sched_bore = 0` (`exempt_kswapd = 1`), and `55/45` WALT margins (`1861/2275`).
+  - Kept all `v1.0.7` stability, deep-sleep, GPU/GMU, banking hardening, and cross-ROM `dtbo` protections intact (`alloc_uclamp_sched_group` child fix, proactive `order-3` compaction cursors & `WMARK_HIGH` yield, bounded `zs_shrinker_scan`, `CONFIG_VMAP_STACK=y`, `qcom,no-nap`, `AWAKE_BIT` clear, `smb1398` resume guard, and dual-flavor `BakaSU`/`Vanilla` packaging).
+
 ## [v1.0.7] - 2026-12-04
 ### Fixed
 - **Task-Group Uclamp Child Initialization (`kernel/sched/core.c`):**

@@ -14,22 +14,21 @@ Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 7
 | **Kernel Base** | Linux `4.14.357` (`5.15.207` UTS) |
 | **Root & Flavors** | **`BakaSU`** (`KernelSU` + `SUSFS` + `NoMount`) or **`Vanilla`** (Non-KSU / Magisk OK) |
 
-* **BakaSU Manager APK:** [`BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk`](https://github.com/bagaasadit/Flow-X/releases/download/v1.0.7/BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk)
+* **BakaSU Manager APK:** [`BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk`](https://github.com/bagaasadit/Flow-X/releases/download/v1.0.8/BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk)
 
 ---
 
-## Architecture & Engineering Highlights (`v1.0.7`)
+## Architecture & Engineering Highlights (`v1.0.8`)
 
 1. **ARMv8.2 LSE Atomics & Hardened Runtime Integrity**
    * `CONFIG_ARM64_LSE_ATOMICS=y` with ThinLTO-safe `DISABLE_LTO` on `atomic_ll_sc.o` and guard-paged `CONFIG_VMAP_STACK=y` eliminating contiguous `order-2` unmovable kernel stack fragmentation on thread forks.
    * Retains full upstream security and audit hardening (`AUDITSYSCALL=y`, `HARDEN_BRANCH_PREDICTOR=y`, `SLAB_FREELIST_HARDENED=y`, `SLAB_FREELIST_RANDOM=y`, `HARDENED_USERCOPY=y`, `BUG_ON_DATA_CORRUPTION=y`, `DEBUG_KERNEL=y`) alongside `AUDIT=y`, `FTRACE=y`, and `BPF_EVENTS=y`.
 2. **A/B-Validated WALT Scheduler Defaults & Uclamp Fix**
-   * Defaults to `sched_bore = 0`, `sched_autogroup_enabled = 0`, WALT up/down-migration thresholds of **`95% / 85%`** (`sched_util_clamp_min_rt_default = 384`), and Silver (`policy0`) `schedutil/down_rate_limit_us = 8000` µs (`Gold = 30000` µs).
+   * Defaults to `sched_bore = 0` (`BORE 5.1.0` with `PF_KSWAPD` exemption stays compiled in and runtime-toggleable via `/proc/sys/kernel/sched_bore`), `sched_autogroup_enabled = 0`, WALT up/down-migration thresholds of **`55% / 45%`** (`sched_util_clamp_min_rt_default = 384`), and Silver (`policy0`) `schedutil/down_rate_limit_us = 20000` µs (`Gold = 30000` µs).
    * Fixed `alloc_uclamp_sched_group()` so newly created child cgroups initialize effective `UCLAMP_MIN` from `min(uclamp_req, parent)` instead of inheriting `1024`.
-   * `BORE 5.1.0` (`PF_KSWAPD` exempted) stays compiled in and runtime-toggleable via `/proc/sys/kernel/sched_bore`.
 3. **Harmony Memory & Multitasking Architecture**
-   * Pure-kernel `4 GiB` LZ4 `zram0` floor on `>= 5 GiB` RAM devices (`4 GiB` devices left untouched) with bounded `zs_shrinker_scan()` (`__zs_compact_pool`), `CONFIG_ZRAM_WRITEBACK=y`, and `CONFIG_CRYPTO_ZSTD=y`.
-   * Unlocked MGLRU (`vm_swappiness = 80`, tunable `0..200`, `lru_gen/min_ttl_ms = 1000`) and calibrated `kswapd` hysteresis (`watermark_scale_factor = 150`, `~84 MiB` band with lean `WMARK_LOW`).
+   * Pure-kernel `5 GiB` LZ4 `zram0` floor on `>= 5 GiB` RAM devices (`4 GiB` devices left untouched) with bounded `zs_shrinker_scan()` (`__zs_compact_pool`), `CONFIG_ZRAM_WRITEBACK=y`, and `CONFIG_CRYPTO_ZSTD=y`.
+   * Unlocked MGLRU (`vm_swappiness = 100`, tunable `0..200`, `lru_gen/min_ttl_ms = 2000`) and calibrated `kswapd` hysteresis (`watermark_scale_factor = 200`, `~112 MiB` band with lean `WMARK_LOW`).
    * `pageblock_order` (`order-3` / `32 KiB`) budgeted proactive compaction (`COMPACT_PROACTIVE_BASE_MS = 2000ms`, scan budgets `4096 / 16384`, `proactiveness = 25`) with cursor persistence across budgeted passes, `WMARK_HIGH` yield gating, preserved backoff, and `vfs_cache_pressure = 60`.
 4. **Adreno 618 GPU Power Collapse & On-Demand `DDR 2133 MHz`**
    * Fixes the `msm-adreno-tz` `MIN_BUSY` idle-latch bug (`>=50 ms` `<2%` load steps cleanly back down to `267 MHz`) and preserves stock Qualcomm GMU `qcom,no-nap;` (`force_no_nap = 1`, hardware IFPC inter-frame collapse) for immediate `kgsl_pwrscale_update()`.

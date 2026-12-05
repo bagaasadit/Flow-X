@@ -381,24 +381,40 @@ jobs:
             fail=1
           fi
 
-          if grep -qE '^[[:space:]]+disksize = 4ULL << 30;' drivers/block/zram/zram_drv.c; then
-            echo "  ok   zram_drv.c sets 4 GiB zram0 floor"
+          if grep -qE '^[[:space:]]+disksize = 5ULL << 30;' drivers/block/zram/zram_drv.c; then
+            echo "  ok   zram_drv.c sets 5 GiB zram0 floor"
           else
-            echo "::error::drivers/block/zram/zram_drv.c must enforce 4 GiB zram0 floor"
+            echo "::error::drivers/block/zram/zram_drv.c must enforce 5 GiB zram0 floor"
             fail=1
           fi
 
-          if grep -qE '8000 : 30000;' kernel/sched/cpufreq_schedutil.c; then
-            echo "  ok   cpufreq_schedutil.c uses 8000 us Silver down_rate_limit_us"
+          if grep -qE '20000 : 30000;' kernel/sched/cpufreq_schedutil.c; then
+            echo "  ok   cpufreq_schedutil.c uses 20000 us Silver down_rate_limit_us"
           else
-            echo "::error::kernel/sched/cpufreq_schedutil.c must set Silver down_rate_limit_us to 8000"
+            echo "::error::kernel/sched/cpufreq_schedutil.c must set Silver down_rate_limit_us to 20000"
             fail=1
           fi
 
-          if grep -qE '^int vm_swappiness = 80;' mm/vmscan.c; then
-            echo "  ok   mm/vmscan.c defaults vm_swappiness = 80"
+          if grep -qE '^int vm_swappiness = 100;' mm/vmscan.c; then
+            echo "  ok   mm/vmscan.c defaults vm_swappiness = 100"
           else
-            echo "::error::mm/vmscan.c must default vm_swappiness = 80"
+            echo "::error::mm/vmscan.c must default vm_swappiness = 100"
+            fail=1
+          fi
+
+          if grep -qE '^uint __read_mostly sched_bore[[:space:]]+= 0;' kernel/sched/fair.c && \
+             grep -qE '^uint __read_mostly sched_bore_exempt_kswapd[[:space:]]+= 1;' kernel/sched/fair.c; then
+            echo "  ok   kernel/sched/fair.c keeps sched_bore = 0 with kswapd exempt"
+          else
+            echo "::error::kernel/sched/fair.c sched_bore / kswapd exemption mismatch"
+            fail=1
+          fi
+
+          if grep -qE '=[[:space:]]*1861\}; /\* 55% upmigrate \*/' kernel/sched/fair.c && \
+             grep -qE '=[[:space:]]*2275\}; /\* 45% downmigrate \*/' kernel/sched/fair.c; then
+            echo "  ok   kernel/sched/fair.c sets 55/45 WALT migration margins"
+          else
+            echo "::error::kernel/sched/fair.c must set 55/45 WALT migration margins"
             fail=1
           fi
 
@@ -426,17 +442,17 @@ jobs:
             fail=1
           fi
 
-          if grep -qE '^#define DEFAULT_WATERMARK_SCALE_FACTOR 150$' mm/page_alloc.c; then
-            echo "  ok   mm/page_alloc.c uses DEFAULT_WATERMARK_SCALE_FACTOR 150"
+          if grep -qE '^#define DEFAULT_WATERMARK_SCALE_FACTOR 200$' mm/page_alloc.c; then
+            echo "  ok   mm/page_alloc.c uses DEFAULT_WATERMARK_SCALE_FACTOR 200"
           else
-            echo "::error::mm/page_alloc.c must define DEFAULT_WATERMARK_SCALE_FACTOR 150"
+            echo "::error::mm/page_alloc.c must define DEFAULT_WATERMARK_SCALE_FACTOR 200"
             fail=1
           fi
 
-          if grep -qE '^static unsigned long lru_gen_min_ttl_ms = 1000;$' mm/vmscan.c; then
-            echo "  ok   mm/vmscan.c defaults lru_gen_min_ttl_ms = 1000"
+          if grep -qE '^static unsigned long lru_gen_min_ttl_ms = 2000;$' mm/vmscan.c; then
+            echo "  ok   mm/vmscan.c defaults lru_gen_min_ttl_ms = 2000"
           else
-            echo "::error::mm/vmscan.c must default lru_gen_min_ttl_ms = 1000"
+            echo "::error::mm/vmscan.c must default lru_gen_min_ttl_ms = 2000"
             fail=1
           fi
 
