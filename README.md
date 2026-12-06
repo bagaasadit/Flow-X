@@ -15,6 +15,7 @@ Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 7
 | **Root & Flavors** | **`BakaSU`** (`KernelSU` + `SUSFS` + `NoMount`) or **`Vanilla`** (Non-KSU / Magisk OK) |
 
 * **BakaSU Manager APK:** [`BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk`](https://github.com/bagaasadit/Flow-X/releases/download/v1.0.8/BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk)
+* **Companion Module (Optional):** [Flow Engine (`v2.4.1`)](https://github.com/bagaasadit/Flow-Engine) — [`Flow-Engine-v2.4.1.zip`](https://github.com/bagaasadit/Flow-Engine/releases/download/v2.4.1/Flow-Engine-v2.4.1.zip)
 
 ---
 
@@ -50,6 +51,20 @@ Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 7
 
 ---
 
+## Official Companion Module — Flow Engine
+
+**[Flow Engine](https://github.com/bagaasadit/Flow-Engine)** (`Magisk` / `KernelSU` / `BakaSU` / `APatch`) is officially synced with **Flow X**: when installed on Flow X, it automatically leaves the kernel's validated scheduler, zRAM, MGLRU, GPU, and thermal defaults untouched (`flow_default` profile) while adding:
+
+* **Zero-Root Companion App & 5 Quick Settings Tiles** (loopback IPC only; zero storage permissions; Root Manager WebUI also supported).
+* **Power & 1 Hz Live Telemetry:** Automatic Charging / Discharging chart switch on USB plug/unplug, Adaptive Hardware Bypass Charging, Charge Limit, Thermal Cooldown, Battery Saver, and Scheduled Auto-Sleep.
+* **Storage Explorer & Smart Cleaner:** Multi-volume browsing (Internal + SD Card), Recycle Bin toggle, proportional size analyzer, per-app storage management, and 5-engine Smart Cleaner.
+* **System Guard (`OFF` by default):** 1-Tap System Adblock (`hosts`), Per-App Firewall (`iptables`, zero VPN slot), and App Control (boot auto-start blocker, `AppOps`, safe Debloater).
+* **Device Tuning & OTA Updates:** Calibrated `miatoll` PowerHAL config, optional KCAL color presets, AOSP Scroll/Touch RRO overlays, Game Booster, Hibernator, and built-in root-manager OTA updates.
+
+Download: [`Flow-Engine-v2.4.1.zip`](https://github.com/bagaasadit/Flow-Engine/releases/download/v2.4.1/Flow-Engine-v2.4.1.zip)
+
+---
+
 ## Verification Methodology
 
 Every subsystem change in **Flow X** is validated using controlled same-boot A/B and balanced ABBA testing paired with continuous real-world device telemetry (`FlowMonitor` / `FlowBench`). Tweaks that cannot demonstrate measurable improvements or introduce thermal/reclaim regressions are rejected or reverted.
@@ -63,7 +78,7 @@ Every subsystem change in **Flow X** is validated using controlled same-boot A/B
 3. Flash `Flow-X-<version>-miatoll-BakaSU.zip` (or `-Vanilla.zip` for Magisk / unrooted ROMs; ROM `dtbo` is preserved untouched) and reboot.
 
 > **Module Compatibility Notice:**
-> **Do NOT stack third-party kernel or system tuning modules** (scheduler, CPU/GPU, memory, or sleep tweak scripts and all-in-one tweak packs) on top of Flow X. Overriding validated scheduler, memory, or thermal parameters frequently causes lockscreen freezes, excessive heat, or battery drain.
+> **[Flow Engine](https://github.com/bagaasadit/Flow-Engine) is the only officially synced companion module** for Flow X. **Do NOT stack third-party kernel or system tuning modules** (scheduler, CPU/GPU, memory, or sleep tweak scripts and all-in-one tweak packs) on top of Flow X. Overriding validated scheduler, memory, or thermal parameters frequently causes lockscreen freezes, excessive heat, or battery drain.
 
 ---
 
