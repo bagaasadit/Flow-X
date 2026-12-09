@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="Flow X — MIATOLL KERNEL — Simply real." width="100%">
+</p>
+
 # Flow X — Custom Linux Kernel for Xiaomi `miatoll` (SM7125)
 
 Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 720G (`miatoll`: `curtana`, `joyeuse`, `excalibur`, `gram`), engineered for **sustained responsiveness, thermal stability, and daily efficiency**.
