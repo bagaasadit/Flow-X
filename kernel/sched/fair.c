@@ -223,7 +223,7 @@ static void update_burst_score(struct sched_entity *se) {
 	prio = p->static_prio - MAX_RT_PRIO;
 	prev_prio = min(39, prio + se->burst_score);
 
-	se->burst_score = (likely(sched_bore) && !bore_task_exempt(p)) ?
+	se->burst_score = (unlikely(sched_bore) && !bore_task_exempt(p)) ?
 			  (se->burst_penalty >> 2) : 0;
 
 	new_prio = min(39, prio + se->burst_score);
@@ -996,7 +996,7 @@ static void update_curr(struct cfs_rq *cfs_rq)
 	schedstat_add(cfs_rq->exec_clock, delta_exec);
 
 #ifdef CONFIG_SCHED_BORE
-	if (likely(sched_bore)) {
+	if (unlikely(sched_bore)) {
 		curr->burst_time += delta_exec;
 		update_burst_penalty(curr);
 		curr->vruntime += max(1ULL, calc_delta_fair(delta_exec, curr));
@@ -5531,7 +5531,7 @@ static void dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
 	schedtune_dequeue_task(p, cpu_of(rq));
 
 #ifdef CONFIG_SCHED_BORE
-	if (likely(sched_bore)) {
+	if (unlikely(sched_bore)) {
 		if (task_sleep) {
 			cfs_rq = cfs_rq_of(se);
 			if (cfs_rq->curr == se)
@@ -9094,7 +9094,7 @@ static void yield_task_fair(struct rq *rq)
 	 */
 	if (unlikely(rq->nr_running == 1)) {
 #ifdef CONFIG_SCHED_BORE
-		if (likely(sched_bore)) {
+		if (unlikely(sched_bore)) {
 			update_rq_clock(rq);
 			update_curr(cfs_rq);
 			restart_burst(se);
@@ -9114,7 +9114,7 @@ static void yield_task_fair(struct rq *rq)
 	update_curr(cfs_rq);
 
 #ifdef CONFIG_SCHED_BORE
-	if (likely(sched_bore))
+	if (unlikely(sched_bore))
 		restart_burst(se);
 	else if (unlikely(se->burst_score))
 		update_burst_score(se);
@@ -12519,7 +12519,7 @@ static void task_fork_fair(struct task_struct *p)
 		se->vruntime = curr->vruntime;
 	}
 #ifdef CONFIG_SCHED_BORE
-	if (likely(sched_bore))
+	if (unlikely(sched_bore))
 		update_burst_score(se);
 #endif // CONFIG_SCHED_BORE
 	place_entity(cfs_rq, se, 1);

@@ -265,7 +265,7 @@ sed -i -E "s/(Version[[:space:]]*:[[:space:]]*)[^\" ;]+/\1${FLOW_VER}/" AnyKerne
 if [ "$FLOW_FLAVOR" = "Vanilla" ]; then
 ROOT_DESC="Vanilla (Non-KSU / Magisk OK)"
 else
-ROOT_DESC="BakaSU + SUSFS + NoMount"
+ROOT_DESC="BakaSU + SUSFS"
 fi
 sed -i -E "s|(Root[[:space:]]*:[[:space:]]*)[^\"]+(\"?;?)|\1${ROOT_DESC}\2|" AnyKernel/anykernel.sh
 cp "$kimage" "AnyKernel/${kdest}"

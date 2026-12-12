@@ -765,7 +765,7 @@ static void set_load_weight(struct task_struct *p)
 	}
 
 #ifdef CONFIG_SCHED_BORE
-	if (likely(sched_bore) && fair_policy(p->policy) &&
+	if (unlikely(sched_bore) && fair_policy(p->policy) &&
 	    !((p->flags & PF_KSWAPD) && READ_ONCE(sched_bore_exempt_kswapd)))
 		prio = min(39, prio + (int)p->se.burst_score);
 #endif
@@ -3282,7 +3282,7 @@ static inline void inherit_burst(struct task_struct *p) {
 }
 
 static void sched_post_fork_bore(struct task_struct *p) {
-	if (likely(sched_bore) && p->sched_class == &fair_sched_class) {
+	if (unlikely(sched_bore) && p->sched_class == &fair_sched_class) {
 		inherit_burst(p);
 		p->se.burst_penalty = p->se.prev_burst_penalty;
 		if (fair_policy(p->policy)) {

@@ -1,5 +1,17 @@
 # Changelog
 
+## [v1.0.9] - 2026-12-12
+### Changed
+- **Silver `policy0` `schedutil` `down_rate_limit_us` Calibration (`kernel/sched/cpufreq_schedutil.c`):**
+  - Tuned Silver (`policy0`) `down_rate_limit_us` from `20000` µs to **`8000` µs** while keeping `sched_util_clamp_min_rt_default = 384` and `cpuidle C2` ON after pure-kernel (`Flow Engine OFF`) A/B testing (`14` runs across `T6` & `T4`) showed `4.7×` faster post-burst frequency decay (`5.2s → 1.1s`), `-24.5 mW` avg / `-84.5 mW` p90 screen-on idle savings, `SystemUI >50ms` at `0.23%` (`vs 1.87%` at `0 ms`), and `T4` best `App >50ms = 3.00%` / `jank = 5.72%` / `18/18 HOT` (`vs 3.51%` at `12 ms`).
+- **Thermal Deadband Fix & Silver UI Protection (`arch/arm64/boot/dts/qcom/atoll-thermal.dtsi`):**
+  - Tightened `quiet-therm-step` hysteresis from `2000` mC to **`1000` mC** on `skin_gold_trip0` (`45°C`), `skin_gpu_trip0` (`46°C`), and `skin_gold_trip1` (`47°C`), and raised `skin_silver_trip` from `47000 / 2000` to **`48000 / 1000` mC** (preserving ROM `dtbo`, charging trips `chg_trip0..7`, and `50°C`/`54°C` emergency limits). Pure-kernel `T3` fanless validation raised `Avg GIPS` (`133.82 → 137.51`), lifted `Min GIPS` `+13.7%` (`111.07 → 126.33`), cut hot Quick Settings `>34ms` by `10×` (`66.52% → 6.44%`) & `>50ms` (`3.64% → 1.12%`), and sped cooldown release by `36%` (`67.8s → 43.1s`).
+- **UFS 2.1 Storage Stack Verified & Preserved (`block/`, `mm/page-writeback.c`):**
+  - Kept validated `deadline` + `BLK_WBT 2000` µs + `nr_requests = 128` + `dirty 32 / 128 MiB` defaults unchanged after `4` isolated pure-kernel `T2` experiments (`10` runs) proved both looser (`wbt 15 ms`, `cfq`, `dirty 64/256 MiB`) and tighter (`nr_requests 32`, `dirty 16/64 MiB`) alternatives regressed UI smoothness or `PSI_IO`.
+- **Dead-Code Removal, Branch-Hint Fix, & Preserved Hardening (`kernel/sched/`, `miatoll_defconfig`):**
+  - Disabled dead `CONFIG_NOMOUNT` (0 VFS call sites wired outside `fs/nomount/`) in `miatoll_defconfig` and flipped all `8` inverted `likely(sched_bore)` branch hints to `unlikely(sched_bore)` across `kernel/sched/core.c` and `kernel/sched/fair.c` (matching default `sched_bore = 0`).
+  - Kept all security/audit hardening intact (`AUDITSYSCALL=y`, `SLAB_FREELIST_HARDENED/RANDOM=y`, `HARDENED_USERCOPY=y`, `HARDEN_BRANCH_PREDICTOR=y`, `BUG_ON_DATA_CORRUPTION=y`, `VMAP_STACK=y`).
+
 ## [v1.0.8] - 2026-12-05
 ### Changed
 - **A/B-Validated Scheduler Restoration (`kernel/sched/fair.c`, `kernel/sched/cpufreq_schedutil.c`):**

@@ -1,5 +1,5 @@
 # CONFIG_ZONE_DMA is not set
-CONFIG_LOCALVERSION="-Flow-X-v1.0.8"
+CONFIG_LOCALVERSION="-Flow-X-v1.0.9"
 # CONFIG_LOCALVERSION_AUTO is not set
 CONFIG_TOOLS_SUPPORT_RELR=y
 # CONFIG_FHANDLE is not set
@@ -871,11 +871,9 @@ CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
 CONFIG_KSU_SUSFS_SUS_MAP=y
 CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y
 
-# NoMount VFS path redirection subsystem (maxsteeel/nomount).
-# Legacy kernel (< 5.10), so it is built in rather than loaded as an LKM.
-# CONFIG_KEYS is required: the userspace `nm` tool talks to the kernel
-# through add_key()/keyctl rather than an ioctl on a /dev node.
-CONFIG_NOMOUNT=y
+# NoMount VFS path redirection subsystem (disabled: 0 VFS hooks wired in kernel).
+# Legacy kernel (< 5.10), built-in path removed from defconfig in Flow X v1.0.9.
+# CONFIG_NOMOUNT is not set
 CONFIG_KEYS=y
 CONFIG_UCLAMP_TASK=y
 CONFIG_UCLAMP_TASK_GROUP=y

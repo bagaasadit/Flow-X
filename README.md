@@ -16,20 +16,20 @@ Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 7
 | **Devices** | `curtana`, `joyeuse`, `excalibur`, `gram` (`miatoll`) |
 | **Android Versions** | Android 11 – Android 17 (AOSP / Custom ROMs) |
 | **Kernel Base** | Linux `4.14.357` (`5.15.207` UTS) |
-| **Root & Flavors** | **`BakaSU`** (`KernelSU` + `SUSFS` + `NoMount`) or **`Vanilla`** (Non-KSU / Magisk OK) |
+| **Root & Flavors** | **`BakaSU`** (`KernelSU` + `SUSFS`) or **`Vanilla`** (Non-KSU / Magisk OK) |
 
-* **BakaSU Manager APK:** [`BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk`](https://github.com/bagaasadit/Flow-X/releases/download/v1.0.8/BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk)
-* **Companion Module (Optional):** [Flow Engine (`v2.5.2`)](https://github.com/bagaasadit/Flow-Engine) — [`Flow-Engine-v2.5.2.zip`](https://github.com/bagaasadit/Flow-Engine/releases/download/v2.5.2/Flow-Engine-v2.5.2.zip)
+* **BakaSU Manager APK:** [`BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk`](https://github.com/bagaasadit/Flow-X/releases/download/v1.0.9/BakaSU_v4.2.0-rc3_35252-arm64-v8a-release.apk)
+* **Companion Module (Optional):** [Flow Engine (`v2.5.5`)](https://github.com/bagaasadit/Flow-Engine) — [`Flow-Engine-v2.5.5.zip`](https://github.com/bagaasadit/Flow-Engine/releases/download/v2.5.5/Flow-Engine-v2.5.5.zip)
 
 ---
 
-## Architecture & Engineering Highlights (`v1.0.8`)
+## Architecture & Engineering Highlights (`v1.0.9`)
 
 1. **ARMv8.2 LSE Atomics & Hardened Runtime Integrity**
    * `CONFIG_ARM64_LSE_ATOMICS=y` with ThinLTO-safe `DISABLE_LTO` on `atomic_ll_sc.o` and guard-paged `CONFIG_VMAP_STACK=y` eliminating contiguous `order-2` unmovable kernel stack fragmentation on thread forks.
    * Retains full upstream security and audit hardening (`AUDITSYSCALL=y`, `HARDEN_BRANCH_PREDICTOR=y`, `SLAB_FREELIST_HARDENED=y`, `SLAB_FREELIST_RANDOM=y`, `HARDENED_USERCOPY=y`, `BUG_ON_DATA_CORRUPTION=y`, `DEBUG_KERNEL=y`) alongside `AUDIT=y`, `FTRACE=y`, and `BPF_EVENTS=y`.
 2. **A/B-Validated WALT Scheduler Defaults & Uclamp Fix**
-   * Defaults to `sched_bore = 0` (`BORE 5.1.0` with `PF_KSWAPD` exemption stays compiled in and runtime-toggleable via `/proc/sys/kernel/sched_bore`), `sched_autogroup_enabled = 0`, WALT up/down-migration thresholds of **`55% / 45%`** (`sched_util_clamp_min_rt_default = 384`), and Silver (`policy0`) `schedutil/down_rate_limit_us = 20000` µs (`Gold = 30000` µs).
+   * Defaults to `sched_bore = 0` (`BORE 5.1.0` with `PF_KSWAPD` exemption stays compiled in with `unlikely(sched_bore)` branch hints and runtime toggle via `/proc/sys/kernel/sched_bore`), `sched_autogroup_enabled = 0`, WALT up/down-migration thresholds of **`55% / 45%`** (`sched_util_clamp_min_rt_default = 384`), and Silver (`policy0`) `schedutil/down_rate_limit_us = 8000` µs (`Gold = 30000` µs).
    * Fixed `alloc_uclamp_sched_group()` so newly created child cgroups initialize effective `UCLAMP_MIN` from `min(uclamp_req, parent)` instead of inheriting `1024`.
 3. **Harmony Memory & Multitasking Architecture**
    * Pure-kernel `5 GiB` LZ4 `zram0` floor on `>= 5 GiB` RAM devices (`4 GiB` devices left untouched) with bounded `zs_shrinker_scan()` (`__zs_compact_pool`), `CONFIG_ZRAM_WRITEBACK=y`, and `CONFIG_CRYPTO_ZSTD=y`.
@@ -42,6 +42,8 @@ Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 7
 5. **Deep Sleep `s2idle` Guards (`smp2p_sleepstate` & `smb1398`)**
    * Restores `AWAKE_BIT` AP-sleep notification to ADSP/SEE in `pm_suspend()` (suppressing non-wakeup ADSP sensor streams during `s2idle` while preserving wakeup sensors like `pickup` and proximity).
    * Guards `smb1398_resume()` and `charge_pump_master` uevent emissions when USB/switcher is inactive, preventing spurious wake storms after unplugging fast chargers.
+6. **Thermal Deadband Calibration & UI Smoothness Under Load (`quiet-therm-step`)**
+   * Eliminates the `45–47°C` hysteresis trap in `atoll-thermal.dtsi` (`1000` mC hysteresis on `skin_gold_trip0/1` and `skin_gpu_trip0`) and raises `skin_silver_trip` to `48°C / 1°C` so UI rendering stays responsive while keeping emergency `50°C`/`54°C` and charging safeguards intact.
 
 ---
 
@@ -65,7 +67,7 @@ Precision-tuned Linux `4.14.357` kernel (`5.15.207` UTS) for Xiaomi Snapdragon 7
 * **System Guard (`OFF` by default):** 1-Tap System Adblock (`hosts`), Per-App Firewall (`iptables`, zero VPN slot), and App Control (boot auto-start blocker, `AppOps`, safe Debloater).
 * **Device Tuning & OTA Updates:** Calibrated `miatoll` PowerHAL config, optional KCAL color presets, AOSP Scroll/Touch RRO overlays, Game Booster, Hibernator, and built-in root-manager OTA updates.
 
-Download: [`Flow-Engine-v2.5.2.zip`](https://github.com/bagaasadit/Flow-Engine/releases/download/v2.5.2/Flow-Engine-v2.5.2.zip)
+Download: [`Flow-Engine-v2.5.5.zip`](https://github.com/bagaasadit/Flow-Engine/releases/download/v2.5.5/Flow-Engine-v2.5.5.zip)
 
 ---
 

@@ -4,7 +4,7 @@
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=Flow X v1.0.8 by bagaasadit
+kernel.string=Flow X v1.0.9 by bagaasadit
 do.devicecheck=1
 do.modules=0
 do.systemless=1
@@ -34,10 +34,10 @@ FLOW_FLAVOR=BakaSU
 
 ui_print " ";
 ui_print "  Project    : Flow X";
-ui_print "  Version    : v1.0.8";
+ui_print "  Version    : v1.0.9";
 ui_print "  Device     : miatoll (AOSP 4.14 OSS)";
 ui_print "  Kernel     : Linux 4.14.357 (5.15.207)";
-ui_print "  Root       : BakaSU + SUSFS + NoMount";
+ui_print "  Root       : BakaSU + SUSFS";
 ui_print "  Maintainer : bagaasadit";
 ui_print "  ─────────────────────────────────";
 ui_print " ";

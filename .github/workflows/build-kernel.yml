@@ -237,7 +237,7 @@ jobs:
           ls -l out/vmlinux out/arch/arm64/boot/Image out/arch/arm64/boot/Image.gz AnyKernel/ 2>&1 || true
 
           if [ "$FLOW_FLAVOR" = "BakaSU" ]; then
-            for sym in CONFIG_KSU CONFIG_NOMOUNT CONFIG_KSU_SUSFS \
+            for sym in CONFIG_KSU CONFIG_KSU_SUSFS \
                        CONFIG_KSU_SUSFS_SUS_PATH CONFIG_KSU_SUSFS_SUS_MOUNT \
                        CONFIG_KSU_SUSFS_SUS_KSTAT CONFIG_KSU_SUSFS_SPOOF_UNAME \
                        CONFIG_KSU_SUSFS_ENABLE_LOG \
@@ -254,9 +254,9 @@ jobs:
               fi
             done
 
-            for sym in CONFIG_KSU_MANUAL_HOOK CONFIG_KSU_TRACEPOINT_HOOK; do
+            for sym in CONFIG_KSU_MANUAL_HOOK CONFIG_KSU_TRACEPOINT_HOOK CONFIG_NOMOUNT; do
               if grep -qx "$sym=y" out/.config; then
-                echo "::error::$sym must stay off (CONFIG_KSU_SUSFS is the inline hook)"
+                echo "::error::$sym must stay off (dead/unused VFS path; CONFIG_KSU_SUSFS is active)"
                 fail=1
               else
                 echo "  ok   $sym off"
@@ -388,10 +388,10 @@ jobs:
             fail=1
           fi
 
-          if grep -qE '20000 : 30000;' kernel/sched/cpufreq_schedutil.c; then
-            echo "  ok   cpufreq_schedutil.c uses 20000 us Silver down_rate_limit_us"
+          if grep -qE '8000 : 30000;' kernel/sched/cpufreq_schedutil.c; then
+            echo "  ok   cpufreq_schedutil.c uses 8000 us Silver down_rate_limit_us"
           else
-            echo "::error::kernel/sched/cpufreq_schedutil.c must set Silver down_rate_limit_us to 20000"
+            echo "::error::kernel/sched/cpufreq_schedutil.c must set Silver down_rate_limit_us to 8000"
             fail=1
           fi
 
@@ -461,6 +461,23 @@ jobs:
             fail=1
           else
             echo "  ok   atoll.dtsi preserves stock qcom,no-nap on GMU A618"
+          fi
+
+          # Flow X v1.0.9: unlikely(sched_bore) branch hints + quiet-therm-step deadband/Silver UI protection
+          if ! grep -qE '(^|[^[:alnum:]_])likely\(sched_bore\)' kernel/sched/core.c kernel/sched/fair.c && \
+             grep -qE '(^|[^[:alnum:]_])unlikely\(sched_bore\)' kernel/sched/fair.c; then
+            echo "  ok   kernel/sched/{core,fair}.c uses unlikely(sched_bore)"
+          else
+            echo "::error::kernel/sched/{core,fair}.c must not keep likely(sched_bore) when default=0"
+            fail=1
+          fi
+
+          if sed -n '/skin_silver_trip:/,/skin_gpu_trip1:/p' arch/arm64/boot/dts/qcom/atoll-thermal.dtsi | grep -q 'temperature = <48000>;' && \
+             sed -n '/skin_silver_trip:/,/skin_gpu_trip1:/p' arch/arm64/boot/dts/qcom/atoll-thermal.dtsi | grep -q 'hysteresis = <1000>;'; then
+            echo "  ok   atoll-thermal.dtsi sets Silver trip 48000 mC / hysteresis 1000 mC"
+          else
+            echo "::error::arch/arm64/boot/dts/qcom/atoll-thermal.dtsi missing Silver 48C/1C calibration"
+            fail=1
           fi
 
           # Packaging assertions (v1.0.6 cross-ROM safety)
@@ -775,7 +792,7 @@ jobs:
           print(notes)
           print()
           print("### Choosing a Flavor")
-          print("* **`BakaSU`** — Built-in **BakaSU + SUSFS + NoMount** (do **NOT** flash over a Magisk-patched `boot.img`; AnyKernel3 aborts safely if Magisk is present).")
+          print("* **`BakaSU`** — Built-in **BakaSU + SUSFS** (do **NOT** flash over a Magisk-patched `boot.img`; AnyKernel3 aborts safely if Magisk is present).")
           print("* **`Vanilla`** — Clean **Non-KSU** kernel (safe for **Magisk** users or unrooted ROMs).\n")
           if out_bakasu and apk_path:
               apk_dl = f"https://github.com/bagaasadit/Flow-X/releases/download/{flow_ver}/{apk_name}"
