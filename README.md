@@ -1,6 +1,6 @@
-<p align="center">
-  <img src="assets/banner.jpg" alt="Flow X — MIATOLL KERNEL — Simply real." width="100%">
-</p>
+> [!IMPORTANT]
+> **Main kernel development and flagship releases have moved to [`bagaasadit/Flow-Kernel`](https://github.com/bagaasadit/Flow-Kernel).**  
+> Download the latest validated release (**Flow 2.0 Aphelion** / `v2.0`): [**Flow 2.0 Aphelion (`v2.0`) →**](https://github.com/bagaasadit/Flow-Kernel/releases/tag/v2.0)
 
 # Flow X — Custom Linux Kernel for Xiaomi `miatoll` (SM7125)
 
